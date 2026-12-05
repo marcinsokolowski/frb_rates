@@ -532,6 +532,22 @@ def do_plots(options) :
       f.write(line)
    f.close()   
 
+   ##################################################################################################################################################################
+   #  BLIN RATE 2026
+   ##################################################################################################################################################################
+   fluence_limit_blink = 57.3
+   frb_rate_blink = 53.8
+   freq_blink = 154.88
+   point_blink = '*'
+   blink_color='black'
+   
+   survey_threshold.append( fluence_limit_blink ) 
+   survey_frb_rate.append( frb_rate_blink )
+
+   ax_blink_point = plt.plot( [fluence_limit_blink] , [frb_rate_blink] , point_blink , color=blink_color, markersize=10 )
+   plot_list.append(ax_blink_point[0])
+   legend_list.append(r'BLINK, 155.88 MHz, Di Pietrantonio, Sokolowski et al., 2026 (measured)')
+   ##################################################################################################################################################################
 
 
 #   plt.legend( legend_list, loc=legend_location, fontsize=20)
