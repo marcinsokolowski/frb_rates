@@ -54,6 +54,7 @@ def parse_options(idx):
    parser.add_option('--legend_with_curves','--include_curves',action="store_true",dest="legend_with_curves",default=False, help="Include curves in the legend [default %default]")
    parser.add_option('-F','--fluence_threshold','--fluence_threshold','--fluence_cutoff',dest="fluence_threshold",default=200.00, help="Fluence threshold in Jy ms [default %default Jy ms]",type="float")
    parser.add_option('--description','--add_plot_text','--text',action="store_true",dest="add_plot_text",default=False, help="Add text to plot [default %default]")
+   parser.add_option('--plot_fit',action="store_true",dest="plot_fit",default=False, help="Plot fitted curve [default %default]")
    (options, args) = parser.parse_args(sys.argv[idx:])
 
    print("#####################################################################################################")
@@ -535,8 +536,9 @@ def do_plots(options) :
    ##################################################################################################################################################################
    #  BLIN RATE 2026
    ##################################################################################################################################################################
+   # The 95% confidence interval is 1-333 sky−1 day−1 .
    fluence_limit_blink = 57.3
-   frb_rate_blink = 53.8
+   frb_rate_blink = 59.76 # was 53.8
    freq_blink = 154.88
    point_blink = '*'
    blink_color='black'
@@ -544,7 +546,12 @@ def do_plots(options) :
    survey_threshold.append( fluence_limit_blink ) 
    survey_frb_rate.append( frb_rate_blink )
 
-   ax_blink_point = plt.plot( [fluence_limit_blink] , [frb_rate_blink] , point_blink , color=blink_color, markersize=10 )
+   # asymmetric errors on the rate [FRBs / day / sky] : -58 / +273
+   frb_rate_blink_err_minus = 58.0
+   frb_rate_blink_err_plus  = 273.0
+   blink_asymmetric_error = [ [frb_rate_blink_err_minus] , [frb_rate_blink_err_plus] ]
+
+   ax_blink_point = plt.errorbar( [fluence_limit_blink] , [frb_rate_blink] , yerr=blink_asymmetric_error, fmt=point_blink , color=blink_color, markersize=10, capsize=5 )
    plot_list.append(ax_blink_point[0])
    legend_list.append(r'BLINK, 155.88 MHz, Di Pietrantonio, Sokolowski et al., 2026 (measured)')
    ##################################################################################################################################################################
@@ -620,9 +627,12 @@ def do_plots(options) :
          frbs_per_year = frbs_per_day*365.00
          print("DEBUG : %.4f %.4f -> %.8f %.8f (from %.8f*%.8f) -> %.8f FRBs / day -> %.4f FRBs / year" % (x,math.log10(x),y_arr_plot[i],y_log,c,p,frbs_per_day,frbs_per_year))
       i += 1
-   ax_fit =  plt.plot( x_arr_plot, y_arr_plot, linestyle='-', color='black', linewidth=2 )
-   plot_list.append(ax_fit[0])
-   legend_list.append(r'Fitted curve (RShannon, GBT, CHIME, UTMOST, PARKES)')
+   if options.plot_fit :
+      ax_fit =  plt.plot( x_arr_plot, y_arr_plot, linestyle='-', color='black', linewidth=2 )
+      plot_list.append(ax_fit[0])
+      legend_list.append(r'Fitted curve (RShannon, GBT, CHIME, UTMOST, PARKES)')
+   else :
+      print("WARNING : plotting fitted curve is not required")   
    
    for x_val in numpy.arange(57.0,58.0,0.1) :
       y_log = slope*math.log10(x) + intercept
@@ -646,7 +656,8 @@ def do_plots(options) :
    plt.yticks( y_axis_ticks , y_axis_labels , fontsize=15 )
    # ax_fit.yaxis.set_major_locator(LogLocator(base=1))
    
-   plt.savefig( "frb_rates.png" )
+   plt.tight_layout()
+   plt.savefig( "frb_rates.png" , bbox_inches="tight", pad_inches=0.05 )
    plt.show()   
 
 
